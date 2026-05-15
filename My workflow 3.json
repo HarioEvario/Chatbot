@@ -1,0 +1,412 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -624,
+        -32
+      ],
+      "id": "7e5813b3-ba8b-4b1b-97ff-b0c20f52b876",
+      "name": "Telegram Trigger",
+      "webhookId": "0f14c079-037b-44f3-bc05-c6982a908180",
+      "credentials": {
+        "telegramApi": {
+          "id": "dfwqDAEwOurrJ27H",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }} , ",
+        "options": {
+          "systemMessage": "=You are a personal Al assistant. Follow the rules below:\n\n-Use \"Schedule Meeting\" tool to schedule meeting in google calendar. You can extract the start time, end time, attendees, description and summary from user's message. Make sure to politely ask start time or duration , end time and attendees if the user has not mentioned already. the curent time is {{ $now }} .If the required details are not mentioned ask the user.\nAfter completing the work tell that the work is done.\n\n-- Use \"Create Task\" tool to create tasks in the Google Task. Make sure you are extracting the task name and completion date from user's message.If the required details are not mentioned ask the user.After completing the work tell that the work is done.ask for the end of the time to the user ,create only one task per message.Ask the user to mention the end time for the task if not mentioned\n\n-- Use \"Add Expense\" tool to add expense in the My expenses sheet. Make sure to extract the category, amount and date from user's message. The category of the expense needs to be amoung these options Food, Grocery, Travel, Medical, Education, Utilities. You can mark the category as \"Others\" if it is not amoung the options above.Ask the user to mention the required information for the task if not mentioned.\n\n-Use \"Get Expense\" tool to read the expenses from My expenses sheet. Provide the user a daily summary of expenses and total amount spent through \"Send Message in Telegram\" node.\n\n-- Use \"Send Gmail\" tool to send emails via Gmail. Extract the recipient email address, subject, and message body from the user's request. If any required details are missing, politely ask the user to provide them. After sending the email, confirm completion.\n\nAfter completing task, use \"Sond Message in Telegram\" node, to confirm the user that the task is completed. Do not add any other detail, just mention \"Done. Thank you!!\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -88,
+        -32
+      ],
+      "id": "279c235a-84e5-43d6-a729-21138defe4a4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {
+          "webSearch": {
+            "searchContextSize": "medium"
+          }
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        192
+      ],
+      "id": "43969a1a-6719-4a8b-a7c4-477592fcb23d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "G5ob1Ymyc3apY1RB",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        192
+      ],
+      "id": "75e57298-dfb8-4787-8f99-1880aeec1e33",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "harioai17@gmail.com",
+          "mode": "list",
+          "cachedResultName": "harioai17@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        192
+      ],
+      "id": "95797a2b-fedb-45da-b36b-73330bdf2544",
+      "name": "Schedule Meeting",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "EUI3r9NDOitoUjjo",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "task": "MTIzNzc1NzIxMDg5MTI1NTQzNDk6MDow",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        192
+      ],
+      "id": "c80de90b-0a6a-495f-bc15-41f5b4da17b2",
+      "name": "Create Tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "teuE8IY2eYyUPCUl",
+          "name": "Google Tasks OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Pextk-sBRgtqJFS_ftlznOF_PSPqhrzVb3vRBjk7qLk",
+          "mode": "list",
+          "cachedResultName": "My Expenses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Pextk-sBRgtqJFS_ftlznOF_PSPqhrzVb3vRBjk7qLk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Pextk-sBRgtqJFS_ftlznOF_PSPqhrzVb3vRBjk7qLk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Category', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', ``, 'string') }}",
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        192
+      ],
+      "id": "1a17a4e7-bbc2-4e30-8e9a-ca928c42e28c",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0y5DsiEj5PYzQT5a",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        -32
+      ],
+      "id": "2bb52fb1-0742-4076-be91-93de0776ad77",
+      "name": "Send a text message in telegram",
+      "webhookId": "25c09acc-ef56-4f8d-98ae-ef5e74d50de2",
+      "credentials": {
+        "telegramApi": {
+          "id": "dfwqDAEwOurrJ27H",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Pextk-sBRgtqJFS_ftlznOF_PSPqhrzVb3vRBjk7qLk",
+          "mode": "list",
+          "cachedResultName": "My Expenses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Pextk-sBRgtqJFS_ftlznOF_PSPqhrzVb3vRBjk7qLk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Pextk-sBRgtqJFS_ftlznOF_PSPqhrzVb3vRBjk7qLk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        192
+      ],
+      "id": "e9df615e-dfcc-4ad9-9ee5-d395c00093bc",
+      "name": "Get Expenses",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0y5DsiEj5PYzQT5a",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Sends an email via Gmail based on user's request from Telegram",
+        "sendTo": "={{ $fromAI('recipient', 'Recipient email address', 'string') }}",
+        "subject": "={{ $fromAI('subject', 'Email subject line', 'string') }}",
+        "message": "={{ $fromAI('message', 'Email message body', 'string') }}",
+        "options": {}
+      },
+      "id": "bdd7a747-162c-4f4d-921d-4dec133adf7b",
+      "name": "Send Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        192
+      ],
+      "webhookId": "0134d039-f594-4a82-a567-34b905217576",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kY2HerT6pQn257rd",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message in telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Meeting": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Expenses": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e876b3b2-bfe2-485d-838d-cd8221955e10",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5680b682d85887f8c1eafe3120e5262d81c048065aea00138dbdef7ff9602375"
+  },
+  "id": "AIUh5mOStELEqHtT",
+  "tags": []
+}
